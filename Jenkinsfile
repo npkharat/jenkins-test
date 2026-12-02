@@ -58,7 +58,7 @@ pipeline{
     }
   }
   post{
-    always{
+    sucess{
         echo "Pipeline finished-----------------"
     }
     failure{
