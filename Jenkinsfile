@@ -1,4 +1,4 @@
-```groovy
+
 pipeline {
     agent {
         label 'ubuntu'
@@ -72,4 +72,3 @@ pipeline {
         }
     }
 }
-```
