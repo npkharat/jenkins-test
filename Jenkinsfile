@@ -1,68 +1,75 @@
-pipeline{
-    agent{
+```groovy
+pipeline {
+    agent {
         label 'ubuntu'
     }
-  parameters{
-    choice(
-        name: 'env',
-        choices: ['dev', 'prod'],
-        description: 'target env'
-    )
 
-    booleanParam(
-        name: 'RUN_TEST',
-        defaultValue: true,
-        description: 'Run test stack?'
-    )
-  }
+    parameters {
+        choice(
+            name: 'env',
+            choices: ['dev', 'prod'],
+            description: 'Target environment'
+        )
 
-  stages{
-    stage('Build'){
-        steps{
-            echo "Building app"
-        }
+        booleanParam(
+            name: 'RUN_TEST',
+            defaultValue: true,
+            description: 'Run test stage?'
+        )
     }
-    stage('Test'){
-        when{
-            expression{
-                params.RUN_TEST
+
+    stages {
+        stage('Build') {
+            steps {
+                echo "Building app"
             }
         }
-        steps{
-            echo "Testing"
-        }
-    }
-    stage('Deploy to prod'){
-        when{
-            expression{
-                params.env == 'prod'
+
+        stage('Test') {
+            when {
+                expression {
+                    params.RUN_TEST
+                }
+            }
+            steps {
+                echo "Testing"
             }
         }
-        steps{
-            script{
-                timeout(time: 30, unit: 'MINUTES'){
-                    input(
-                        message: 'Approve prod deployment?',
-                        ok: 'Deploy',
-                        submitter: 'admin'
-                    )
+
+        stage('Deploy to prod') {
+            when {
+                expression {
+                    params.env == 'prod'
+                }
+            }
+            steps {
+                script {
+                    timeout(time: 30, unit: 'MINUTES') {
+                        input(
+                            message: 'Approve prod deployment?',
+                            ok: 'Deploy',
+                            submitter: 'admin'
+                        )
+                    }
                 }
             }
         }
-    }
 
-    stage('Deploy'){
-        steps{
-            echo "Deploying ${params.env}"
+        stage('Deploy') {
+            steps {
+                echo "Deploying ${params.env}"
+            }
         }
     }
-  }
-  post{
-    sucess{
-        echo "Pipeline finished-----------------"
+
+    post {
+        success {
+            echo "Pipeline finished-----------------"
+        }
+
+        failure {
+            echo "Build failed.."
+        }
     }
-    failure{
-        echo "Build failed.."
-    }
-  }
 }
+```
