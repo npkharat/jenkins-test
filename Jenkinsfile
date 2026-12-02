@@ -40,7 +40,7 @@ pipeline {
             echo 'Node.js pipeline completed successfully!!!!!!!!!!!!!!!1'
         }
         failure {
-            echo 'Node.js pipeline failed!'
+            echo 'Node.js pipeline failed!!!!!!!!!'
         }
     }
 }
