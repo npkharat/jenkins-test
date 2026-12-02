@@ -1,74 +1,46 @@
 
 pipeline {
     agent {
-        label 'node-21'
-    }
-
-    parameters {
-        choice(
-            name: 'env',
-            choices: ['dev', 'prod'],
-            description: 'Target environment'
-        )
-
-        booleanParam(
-            name: 'RUN_TEST',
-            defaultValue: true,
-            description: 'Run test stage?'
-        )
+        label 'node21'
     }
 
     stages {
+        stage('Check Environment') {
+            steps {
+                sh '''
+                    echo "Checking Node.js environment"
+                    node --version
+                    npm --version
+                    java -version
+                '''
+            }
+        }
+
+        stage('Install Dependencies') {
+            steps {
+                sh 'npm install'
+            }
+        }
+
         stage('Build') {
             steps {
-                echo "Building app"
+                sh 'npm run build'
             }
         }
 
         stage('Test') {
-            when {
-                expression {
-                    params.RUN_TEST
-                }
-            }
             steps {
-                echo "Testing"
-            }
-        }
-
-        stage('Deploy to prod') {
-            when {
-                expression {
-                    params.env == 'prod'
-                }
-            }
-            steps {
-                script {
-                    timeout(time: 30, unit: 'MINUTES') {
-                        input(
-                            message: 'Approve prod deployment?',
-                            ok: 'Deploy',
-                            submitter: 'admin'
-                        )
-                    }
-                }
-            }
-        }
-
-        stage('Deploy') {
-            steps {
-                echo "Deploying ${params.env}"
+                sh 'npm test'
             }
         }
     }
 
     post {
         success {
-            echo "Pipeline finished-----------------"
+            echo 'Node.js pipeline completed successfully!'
         }
-
         failure {
-            echo "Build failed.."
+            echo 'Node.js pipeline failed!'
         }
     }
 }
