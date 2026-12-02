@@ -1,7 +1,7 @@
 
 pipeline {
     agent {
-        label 'ubuntu'
+        label 'node-21'
     }
 
     parameters {
