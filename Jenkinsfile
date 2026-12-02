@@ -4,14 +4,10 @@ pipeline {
     }
 
     stages {
-        stage('Hello World') {
+        stage('Build') {
             steps {
-                sh '''
-                    echo "Hello World"
-
-                    echo "Ubuntu Version:"
-                    cat /etc/os-release
-                '''
+                sh 'echo "Hello World"'
+                sh 'cat /etc/os-release'
             }
         }
     }
