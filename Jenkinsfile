@@ -37,7 +37,7 @@ pipeline {
 
     post {
         success {
-            echo 'Node.js pipeline completed successfully!'
+            echo 'Node.js pipeline completed successfully!!!!!!!!!!!!!!!1'
         }
         failure {
             echo 'Node.js pipeline failed!'
