@@ -2,7 +2,8 @@ pipeline {
     agent any
 
     environment{
-        APP_NAME = 'my-app:v1'
+        APP_NAME = 'my-app'
+        APP_Version = 'v5'
     }
 
     stages{
