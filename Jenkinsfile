@@ -42,7 +42,7 @@ pipeline{
             script{
                 timeout(time: 30, unit: 'MINUTES'){
                     input(
-                        message: 'Approve prod deployment?'
+                        message: 'Approve prod deployment?',
                         ok: 'Deploy',
                         submitter: 'admin'
                     )
