@@ -1,12 +1,6 @@
-
 pipeline {
     agent {
-        docker {
-            image 'ubuntu:24.04'
-        }
-    }
-    environment{
-        APP='agent-type'
+        label 'ubuntu'
     }
 
     stages {
@@ -17,9 +11,6 @@ pipeline {
 
                     echo "Ubuntu Version:"
                     cat /etc/os-release
-
-                    echo "OS Release:"
-                    cat /etc/lsb-release || true
                 '''
             }
         }
