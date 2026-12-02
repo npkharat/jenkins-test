@@ -15,15 +15,5 @@ pipeline {
             }
         }
 
-        stage('Test') {
-            agent {
-                label 'ubuntu'
-            }
-
-            steps {
-                echo 'Running on Alpine agent'
-                sh 'cat /etc/os-release'
-            }
-        }
     }
 }
