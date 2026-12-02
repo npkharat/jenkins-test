@@ -3,7 +3,7 @@ pipeline {
 
     environment{
         APP_NAME = 'my-app'
-        APP_Version = 'v5'
+        APP_VERSION = 'v5'
     }
 
     stages{
@@ -32,7 +32,7 @@ pipeline {
 
     post {
         always {
-            echo "Pipeline finished for ${env.APP_NAME}"
+            echo "Pipeline finished for ${env.APP_NAME} with version ${env.APP_VERSION}"
         }
         failure {
             echo "Build failed - check console logs!!!"
