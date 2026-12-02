@@ -1,41 +1,58 @@
+
 pipeline {
-    agent any
-
-    environment{
-        APP_NAME = 'my-app'
-        APP_VERSION = 'v5'
-    }
-
-    stages{
-        stage('Checkout'){
-            steps{
-                checkout scm
-                sh 'echo "Building branch: $GIT_BRANCH"'
-            }
-        }
-        stage('Build'){
-            steps{
-                sh 'echo "Building application"'
-            }
-        }
-        stage('Test'){
-            steps{
-                sh 'echo "Testing application"'
-            }
-        }
-        stage('Archive artifact'){
-            steps{
-                sh 'echo "archiving artifacts"'
-            }
+    agent {
+        docker {
+            image 'ubuntu:24.04'
         }
     }
 
-    post {
-        always {
-            echo "Pipeline finished for ${env.APP_NAME} with version ${env.APP_VERSION}"
+    stages {
+
+        stage('Check Environment') {
+            steps {
+                sh '''
+                    echo "Running inside Ubuntu Docker agent"
+                    cat /etc/os-release
+                    hostname
+                    pwd
+                '''
+            }
         }
-        failure {
-            echo "Build failed - check console logs!!!"
+
+        stage('Create Files') {
+            steps {
+                sh '''
+                    mkdir -p output
+
+                    echo "Hello from Jenkins Docker Agent" > output/app.txt
+
+                    echo "Build completed successfully" > output/build-info.txt
+
+                    ls -l output/
+                '''
+            }
+        }
+
+        stage('Test Files') {
+            steps {
+                sh '''
+                    echo "Testing generated files"
+
+                    test -f output/app.txt
+                    test -f output/build-info.txt
+
+                    cat output/app.txt
+
+                    echo "All tests passed"
+                '''
+            }
+        }
+
+        stage('Archive Artifacts') {
+            steps {
+                archiveArtifacts artifacts: 'output/*',
+                                 fingerprint: true
+            }
         }
     }
 }
