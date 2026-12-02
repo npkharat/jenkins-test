@@ -1,22 +1,68 @@
-pipeline {
-    agent any
-
-    parameters {
-        choice(name: 'ENV', choices: ['dev', 'staging', 'prod'], description: 'Target environment')
-        booleanParam(name: 'RUN_TESTS', defaultValue: true, description: 'Run test suite?')
+pipeline{
+    agent{
+        label 'ubuntu'
     }
+  parameters{
+    choice(
+        name: 'env',
+        choices: ['dev', 'prod'],
+        description: 'target env'
+    )
 
-    stages {
-        stage('Test') {
-            when { expression { params.RUN_TESTS } }
-            steps { sh 'echo "Testing..."' }
+    booleanParam(
+        name: 'RUN_TEST',
+        defaultValue: true,
+        description: 'Run test stack?'
+    )
+  }
+
+  stages{
+    stage('Build'){
+        steps{
+            echo "Building app"
         }
-
-        stage('Deploy') {
-            when { expression { params.ENV == 'prod' } }
-            steps {
-                echo "Deploying to PRODUCTION — requires approval in real life."
+    }
+    stage('Test'){
+        when{
+            expression{
+                params.RUN_TEST
+            }
+        }
+        steps{
+            echo "Testing"
+        }
+    }
+    stage('Deploy to prod'){
+        when{
+            expression{
+                params.env == 'prod'
+            }
+        }
+        steps{
+            script{
+                timeout(time: 30, unit: 'MINUTES'){
+                    input(
+                        message: 'Approve prod deployment?'
+                        ok: 'Deploy',
+                        submitter: 'admin'
+                    )
+                }
             }
         }
     }
+
+    stage('Deploy'){
+        steps{
+
+        }
+    }
+  }
+  post{
+    always{
+        echo "Pipeline finished-----------------"
+    }
+    failure{
+        echo "Build failed.."
+    }
+  }
 }
