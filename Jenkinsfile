@@ -5,6 +5,9 @@ pipeline {
             image 'ubuntu:24.04'
         }
     }
+    environment{
+        APP='agent-type'
+    }
 
     stages {
         stage('Hello World') {
