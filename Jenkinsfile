@@ -1,57 +1,62 @@
 
 pipeline {
-    agent {
-        docker {
-            image 'ubuntu:24.04'
-        }
-    }
+    agent none
 
     stages {
 
-        stage('Check Environment') {
-            steps {
-                sh '''
-                    echo "Running inside Ubuntu Docker agent"
-                    cat /etc/os-release
-                    hostname
-                    pwd
-                '''
+        stage('Build - Ubuntu') {
+            agent {
+                docker {
+                    image 'ubuntu:24.04'
+                }
             }
-        }
 
-        stage('Create Files') {
             steps {
                 sh '''
                     mkdir -p output
-
-                    echo "Hello from Jenkins Docker Agent" > output/app.txt
-
-                    echo "Build completed successfully" > output/build-info.txt
-
-                    ls -l output/
+                    echo "Application Build Artifact" > output/app.txt
+                    echo "Build Successful" > output/build.txt
                 '''
+
+                stash name: 'build-files',
+                      includes: 'output/**'
             }
         }
 
-        stage('Test Files') {
-            steps {
-                sh '''
-                    echo "Testing generated files"
+        stage('Test - Alpine') {
+            agent {
+                docker {
+                    image 'alpine:3.21'
+                }
+            }
 
-                    test -f output/app.txt
-                    test -f output/build-info.txt
+            steps {
+                unstash 'build-files'
+
+                sh '''
+                    echo "Testing in Alpine container"
 
                     cat output/app.txt
+                    cat output/build.txt
 
-                    echo "All tests passed"
+                    test -f output/app.txt
+
+                    echo "Testing successful"
                 '''
             }
         }
 
-        stage('Archive Artifacts') {
+        stage('Archive') {
+            agent {
+                docker {
+                    image 'ubuntu:24.04'
+                }
+            }
+
             steps {
-                archiveArtifacts artifacts: 'output/*',
-                                 fingerprint: true
+                unstash 'build-files'
+
+                archiveArtifacts artifacts: 'output/*'
             }
         }
     }
