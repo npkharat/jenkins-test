@@ -1,19 +1,24 @@
 
 pipeline {
-    agent none
+    agent {
+        docker {
+            image 'ubuntu:24.04'
+        }
+    }
 
     stages {
-
-        stage('Build') {
-            agent {
-                label 'ubuntu'
-            }
-
+        stage('Hello World') {
             steps {
-                echo 'Running on Ubuntu agent'
-                sh 'cat /etc/os-release'
+                sh '''
+                    echo "Hello World"
+
+                    echo "Ubuntu Version:"
+                    cat /etc/os-release
+
+                    echo "OS Release:"
+                    cat /etc/lsb-release || true
+                '''
             }
         }
-
     }
 }
